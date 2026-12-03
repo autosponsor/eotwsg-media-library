@@ -3,8 +3,8 @@
 One home for every EOTWSG image — website, Gumroad, blog, newsletter, and the
 pack covers — with a lite, Identity-gated gallery page for browsing, downloading,
 and uploading. Public repo (owner-ruled 2026-11-15): images are public-facing
-assets, served fast worldwide by the jsDelivr CDN, exactly like the newsletter
-image repo.
+assets, served from the gallery site's own Netlify domain, exactly like the
+newsletter image repo.
 
 **Repo:** https://github.com/autosponsor/eotwsg-media-library
 **Gallery (after deploy):** https://eotwsg-media-library.netlify.app/ (site name set at deploy time)
@@ -24,24 +24,27 @@ image repo.
 | `illustrations/` | Book illustrations — Quick Share batch, Nov 18 2026 (see `illustrations/INDEX.md` for the catalog + flags) | 182 |
 | **Total** | | **388** |
 
-## CDN URLs (jsDelivr)
+## Image URLs
 
-Every file is reachable at:
+Every file is reachable at the gallery site's domain (Netlify publishes the
+repo root, so paths match the repo):
 
 ```
-https://cdn.jsdelivr.net/gh/autosponsor/eotwsg-media-library@main/<path>
+https://eotwsg-media-library.netlify.app/<path>
 ```
 
 Examples:
 
 ```
-https://cdn.jsdelivr.net/gh/autosponsor/eotwsg-media-library@main/covers/PKG-001.png
-https://cdn.jsdelivr.net/gh/autosponsor/eotwsg-media-library@main/newsletter/2026-11-09/hero.jpg
-https://cdn.jsdelivr.net/gh/autosponsor/eotwsg-media-library@main/website/hero-command.webp
+https://eotwsg-media-library.netlify.app/covers/PKG-001.png
+https://eotwsg-media-library.netlify.app/newsletter/2026-11-09/hero.jpg
+https://eotwsg-media-library.netlify.app/website/hero-command.webp
 ```
 
-Use `@main` for always-current links. For a link that must never change, pin a commit:
-`https://cdn.jsdelivr.net/gh/autosponsor/eotwsg-media-library@<sha>/<path>`.
+GitHub raw works too:
+`https://raw.githubusercontent.com/autosponsor/eotwsg-media-library/main/<path>`.
+jsDelivr (`cdn.jsdelivr.net/gh/...@main/...`) served these until Dec 2026;
+see the fragility note below for why it is no longer the primary path.
 
 **Known fragility (observed Dec 3, 2026):** this repo is ~221 MB, over
 jsDelivr's 50 MB package limit. `@main` URLs can return 403 ("Package size
@@ -55,19 +58,18 @@ URLs for anything that must not break.
 ## The gallery
 
 `index.html` at the repo root is the whole gallery — one static page, no build
-step. It lists images through the jsDelivr data API (no GitHub token needed for
-reads), shows thumbnails from the CDN, and gives a copyable CDN link, GitHub
-link, and full-size view for every image.
+step. It lists images through the GitHub trees API (no token needed for reads
+on a public repo), shows thumbnails from this site's own domain, and gives a
+copyable image link, GitHub link, and full-size view for every image.
 
 - **Browse:** grid + folder filter + filename search. Thumbnails are lazy-loaded.
-- **Download:** open the full-size CDN image, or copy the CDN/GitHub link.
+- **Download:** open the full-size image, or copy the image/GitHub link.
 - **Upload:** pick a folder and files in the Upload panel. Uploads go through
   `netlify/functions/upload.js`, which commits them to this repo via the GitHub
   API. Images only (png, jpg, webp, gif, svg, avif), 4 MB max per file.
   Uploading a file with the same name as an existing one **replaces** it.
-- **Freshness:** jsDelivr can take a few minutes to list a newly uploaded file.
-  The CDN link in the upload result works once it does; hit Refresh in the
-  gallery to re-check.
+- **Freshness:** the GitHub listing picks a new file up right away; its image
+  link serves once the redeploy finishes (about a minute).
 - **Deploys:** every upload is a commit to `main`, which triggers a Netlify
   redeploy. Batch uploads when you can — each deploy costs credits.
 

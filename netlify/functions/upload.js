@@ -95,9 +95,9 @@ export default async (req) => {
     path: clean,
     replaced: Boolean(sha),
     size: data.content?.size ?? approxBytes,
-    cdn_url: `https://cdn.jsdelivr.net/gh/${OWNER}/${REPO}@${BRANCH}/${clean}`,
+    image_url: `${new URL(req.url).origin}/${clean}`,
     github_url:
       data.content?.html_url ?? `https://github.com/${OWNER}/${REPO}/blob/${BRANCH}/${clean}`,
-    note: 'jsDelivr can take a few minutes to list a new file; the CDN link works once it does.',
+    note: 'The listing refreshes right away; the image link serves once the redeploy finishes (about a minute).',
   })
 }

@@ -207,7 +207,7 @@
     <div class="sub" id="lbSub"></div>
     <div class="urls">
       <div class="url-row"><input id="lbCdn" readonly>
-        <button class="btn ghost" type="button" data-copy="lbCdn">Copy CDN link</button></div>
+        <button class="btn ghost" type="button" data-copy="lbCdn">Copy image link</button></div>
       <div class="url-row"><input id="lbGh" readonly>
         <button class="btn ghost" type="button" data-copy="lbGh">Copy GitHub link</button></div>
       <div class="url-row"><a id="lbDownload" class="btn" href="#" target="_blank" rel="noopener">Open full size</a></div>
@@ -216,7 +216,7 @@
 </div>
 
 <footer>
-  Images live in the public repo <a href="https://github.com/autosponsor/eotwsg-media-library">autosponsor/eotwsg-media-library</a> and are served fast worldwide by the jsDelivr CDN. Identity gates this page and uploads — the image URLs themselves are public, like the newsletter image repo. Every upload is a commit to <code>main</code>, which triggers a site redeploy; batch uploads when you can.
+  Images live in the public repo <a href="https://github.com/autosponsor/eotwsg-media-library">autosponsor/eotwsg-media-library</a> and are served from this site's own domain. Identity gates this page and uploads — the image URLs themselves are public, like the newsletter image repo. Every upload is a commit to <code>main</code>, which triggers a site redeploy; batch uploads when you can.
 </footer>
 
 <script type="module">
@@ -230,7 +230,11 @@ const IMG_RE = /\.(png|jpe?g|webp|gif|svg|avif)$/i
 const MAX_BYTES = 4 * 1024 * 1024
 
 const $ = (id) => document.getElementById(id)
-const cdnUrl = (p) => `https://cdn.jsdelivr.net/gh/${REPO}@${BRANCH}/${p}`
+// Images serve from this site's own Netlify domain (the publish dir is the
+// repo root). Moved off jsDelivr Dec 2026: the 221 MB repo exceeds
+// jsDelivr's 50 MB package limit, so cold-cache fetches 403 and its file
+// listing truncates.
+const fileUrl = (p) => `${location.origin}/${p}`
 const ghUrl = (p) => `https://github.com/${REPO}/blob/${BRANCH}/${p}`
 const fmtSize = (n) => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB'
   : n >= 1024 ? Math.round(n / 1024) + ' KB' : n + ' B'
@@ -359,17 +363,19 @@ async function loadList() {
   $('emptyState').classList.add('hidden')
   $('counts').textContent = 'Loading…'
   try {
-    const res = await fetch(`https://data.jsdelivr.com/v1/packages/gh/${REPO}@${BRANCH}?structure=flat`)
-    if (!res.ok) throw new Error('jsDelivr listing failed (' + res.status + ')')
+    const res = await fetch(`https://api.github.com/repos/${REPO}/git/trees/${BRANCH}?recursive=1`)
+    if (!res.ok) throw new Error('GitHub listing failed (' + res.status + ')')
     const data = await res.json()
-    allFiles = (data.files || [])
-      .map((f) => ({ path: String(f.name || '').replace(/^\/+/, ''), size: f.size || 0 }))
+    allFiles = (data.tree || [])
+      .filter((e) => e.type === 'blob')
+      .map((e) => ({ path: String(e.path || ''), size: e.size || 0 }))
       .filter((f) => {
         const folder = f.path.split('/')[0]
         return FOLDERS.includes(folder) && IMG_RE.test(f.path)
       })
       .sort((a, b) => a.path.localeCompare(b.path))
     render()
+    if (data.truncated) $('counts').textContent += ' · listing truncated by GitHub'
   } catch (err) {
     $('counts').textContent = ''
     const el = $('loadError')
@@ -398,7 +404,7 @@ function render() {
   for (const f of list) {
     const card = document.createElement('div')
     card.className = 'card'
-    card.innerHTML = `<div class="thumb"><img loading="lazy" src="${cdnUrl(f.path)}" alt=""></div>
+    card.innerHTML = `<div class="thumb"><img loading="lazy" src="${fileUrl(f.path)}" alt=""></div>
       <div class="meta"><div class="name">${f.path.split('/').pop()}</div>
       <div class="sub">${f.path.split('/')[0]}/ · ${fmtSize(f.size)}</div></div>`
     card.addEventListener('click', () => openLightbox(f))
@@ -411,13 +417,13 @@ $('refreshBtn').addEventListener('click', loadList)
 
 // ---------- lightbox ----------
 function openLightbox(f) {
-  $('lbImg').src = cdnUrl(f.path)
+  $('lbImg').src = fileUrl(f.path)
   $('lbImg').alt = f.path
   $('lbPath').textContent = f.path
   $('lbSub').textContent = `${f.path.split('/')[0]}/ · ${fmtSize(f.size)}`
-  $('lbCdn').value = cdnUrl(f.path)
+  $('lbCdn').value = fileUrl(f.path)
   $('lbGh').value = ghUrl(f.path)
-  $('lbDownload').href = cdnUrl(f.path)
+  $('lbDownload').href = fileUrl(f.path)
   $('lightbox').classList.remove('hidden')
 }
 function closeLightbox() { $('lightbox').classList.add('hidden'); $('lbImg').src = '' }
@@ -430,7 +436,7 @@ document.querySelectorAll('[data-copy]').forEach((btn) => {
     try {
       await navigator.clipboard.writeText(input.value)
       btn.textContent = 'Copied ✓'
-      setTimeout(() => { btn.textContent = btn.dataset.copy === 'lbCdn' ? 'Copy CDN link' : 'Copy GitHub link' }, 1500)
+      setTimeout(() => { btn.textContent = btn.dataset.copy === 'lbCdn' ? 'Copy image link' : 'Copy GitHub link' }, 1500)
     } catch { input.select() }
   })
 })
@@ -471,14 +477,14 @@ $('uploadBtn').addEventListener('click', async () => {
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(data.error || ('upload failed (' + res.status + ')'))
-      row.innerHTML = `<span class="u-ok">✓ ${data.path}${data.replaced ? ' (replaced)' : ''}</span> — <a href="${data.cdn_url}" target="_blank" rel="noopener">CDN link</a>`
+      row.innerHTML = `<span class="u-ok">✓ ${data.path}${data.replaced ? ' (replaced)' : ''}</span> — <a href="${data.image_url}" target="_blank" rel="noopener">Image link</a>`
     } catch (err) {
       row.innerHTML = `<span class="u-err">✗ ${file.name}: ${err.message}</span>`
     }
   }
   $('uploadBtn').disabled = false
   input.value = ''
-  loadList() // refresh — new files may take a few minutes to appear on the CDN
+  loadList() // refresh — the GitHub listing picks new files up right away
 })
 
 boot()
