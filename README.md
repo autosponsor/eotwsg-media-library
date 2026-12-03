@@ -14,15 +14,15 @@ image repo.
 | Folder | What's in it | Files |
 |---|---|---:|
 | `covers/` | The 12 Gumroad pack covers (PKG-001–PKG-012), 1376×768 PNG, photorealistic style | 12 |
-| `website/` | eotwsg.com site assets: hero + section art, pack cards (pkg-001–011, pkg-013), posters, favicon | 72 |
+| `website/` | eotwsg.com site assets: hero + section art, pack cards (pkg-001–011, pkg-013), posters, favicon, book flat-lays | 79 |
 | `website/assets-new/` | User-supplied + alternate site art variants (tracked in the website repo under `assets-new/`) | 22 |
 | `website/app-img/` | Field Library app image variants that differ from the site versions (incl. the app's pkg-012 + pkg-013 cards) | 9 |
 | `website/app-icons/` | Field Library PWA icons (192 / 512 / 512-maskable) | 3 |
 | `gumroad/` | Gumroad store imagery: 12 interior-spread thumbnails (1200×1200) + the live Off-Grid Battery Revival cover | 13 |
-| `blog/` | Blog post images (onsite migration) | 41 |
+| `blog/` | Blog post images (onsite migration) + `blog/newsletter/` JPG copies for Image CDN transforms (Dec 1) | 54 |
 | `newsletter/` | Grid-Down Weekly issue images, one dated folder per issue (hero + item art) | 14 |
 | `illustrations/` | Book illustrations — Quick Share batch, Nov 18 2026 (see `illustrations/INDEX.md` for the catalog + flags) | 182 |
-| **Total** | | **368** |
+| **Total** | | **388** |
 
 ## CDN URLs (jsDelivr)
 
@@ -42,6 +42,15 @@ https://cdn.jsdelivr.net/gh/autosponsor/eotwsg-media-library@main/website/hero-c
 
 Use `@main` for always-current links. For a link that must never change, pin a commit:
 `https://cdn.jsdelivr.net/gh/autosponsor/eotwsg-media-library@<sha>/<path>`.
+
+**Known fragility (observed Dec 3, 2026):** this repo is ~221 MB, over
+jsDelivr's 50 MB package limit. `@main` URLs can return 403 ("Package size
+exceeded the configured limit of 50 MB") on a cold cache, then serve 200 once
+warmed. Pinned-commit URLs and the Netlify site domain
+(`https://eotwsg-media-library.netlify.app/<path>`) served reliably in the
+same checks. The jsDelivr data API listing also truncates (143 files shown),
+so the gallery browse below is incomplete. Prefer pinned or Netlify-domain
+URLs for anything that must not break.
 
 ## The gallery
 
@@ -139,6 +148,23 @@ Uploads work from then on.
 - **App images:** `app/assets/img/` files byte-identical to site assets
   (pkg-002–pkg-006) were skipped; the 9 that differ (or are app-only, like
   pkg-012) live in `website/app-img/`.
+- **Book flat-lays (Dec 3, 2026):** six user-supplied styled flat-lays filed
+  under `website/` as WebP (q82, dimensions unchanged; JPEG originals stay in
+  `~/workspace/user/files/`): `compact-field-manual-flatlay.webp`,
+  `algonquin-survival-guide-flatlay.webp`,
+  `post-collapse-engineering-flatlay.webp`,
+  `north-american-foraging-manual-flatlay.webp`,
+  `off-grid-battery-revival-flatlay.webp`,
+  `grid-down-master-file-flatlay.webp`. Flags: the Compact cover in the shot
+  reads "Compact Field Guide" (the book is the Compact Field Manual); the
+  Battery cover uses a "DIY Off-Grid Battery Revival" title treatment that
+  differs from the KDP title; the Foraging shot credits Matthew Danielson as
+  author while records hold that title as an affiliate book (B0HGL1F3XW), not
+  a KDP title; the Master-File shot's notebook page carries garbled AI text
+  ("Slow Sand Piltration System" etc.). All six mappings verified against a
+  contact sheet before commit.
+- **Logo re-upload (Dec 3, 2026):** skipped — byte-identical to the
+  tree/target mark already live as `website/favicon.png` + `website/app-icons/`.
 - **Skipped:** `contact-sheet-8.png` (a contact sheet, not a cover);
   `assets-new/` `.json` sidecar files (not images); the 9:16 Grid-Down Weekly
   social promo webp (ambiguous home — social, not a newsletter issue image);
