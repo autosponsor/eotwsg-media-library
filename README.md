@@ -14,7 +14,7 @@ newsletter image repo.
 | Folder | What's in it | Files |
 |---|---|---:|
 | `covers/` | The 12 Gumroad pack covers (PKG-001–PKG-012), 1376×768 PNG, photorealistic style | 12 |
-| `website/` | eotwsg.com site assets: hero + section art, pack cards (pkg-001–011, pkg-013), posters, favicon, book flat-lays | 79 |
+| `website/` | eotwsg.com site assets: hero + section art, pack cards (pkg-001–011, pkg-013), posters, favicon, book flat-lays | 80 |
 | `website/assets-new/` | User-supplied + alternate site art variants (tracked in the website repo under `assets-new/`) | 22 |
 | `website/app-img/` | Field Library app image variants that differ from the site versions (incl. the app's pkg-012 + pkg-013 cards) | 9 |
 | `website/app-icons/` | Field Library PWA icons (192 / 512 / 512-maskable) | 3 |
@@ -22,7 +22,7 @@ newsletter image repo.
 | `blog/` | Blog post images (onsite migration) + `blog/newsletter/` JPG copies for Image CDN transforms (Dec 1) | 54 |
 | `newsletter/` | Grid-Down Weekly issue images, one dated folder per issue (hero + item art) | 14 |
 | `illustrations/` | Book illustrations — Quick Share batch, Nov 18 2026 (see `illustrations/INDEX.md` for the catalog + flags) | 182 |
-| **Total** | | **388** |
+| **Total** | | **389** |
 
 ## Image URLs
 
@@ -165,6 +165,12 @@ Uploads work from then on.
   a KDP title; the Master-File shot's notebook page carries garbled AI text
   ("Slow Sand Piltration System" etc.). All six mappings verified against a
   contact sheet before commit.
+- **Hero banner (Dec 4, 2026):** the first gallery upload (commit `6623774`,
+  uploaded as `website/1000243542.jpg`) filed properly as
+  `website/prepare-for-the-unexpected-hero.webp` (WebP q82, 4128×2304
+  unchanged, 2.0 MB → 479 KB); the camera-named JPEG was removed in the same
+  commit (original stays in git history). Homepage candidate for the Dec 17
+  build.
 - **Logo re-upload (Dec 3, 2026):** skipped — byte-identical to the
   tree/target mark already live as `website/favicon.png` + `website/app-icons/`.
 - **Skipped:** `contact-sheet-8.png` (a contact sheet, not a cover);
